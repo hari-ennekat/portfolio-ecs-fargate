@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio — ECS Fargate</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__content">
+        <p class="eyebrow">AWS Fargate Portfolio</p>
+        <h1>Ship static sites with container speed</h1>
+        <p>
+          This reference deployment pairs Nginx, Amazon ECS on Fargate, and an
+          Application Load Balancer to deliver a secure, cache-friendly static
+          portfolio.
+        </p>
+        <div class="hero__cta">
+          <a class="btn" href="#stack">See the stack</a>
+          <a class="btn btn--ghost" href="#contact">Get in touch</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="stack" class="panel">
+        <h2>Battle-tested architecture</h2>
+        <ul>
+          <li>Containerized Nginx image (Alpine, non-root) served via Fargate</li>
+          <li>HTTPS edge termination on an Application Load Balancer</li>
+          <li>Route 53 managed DNS with ACM issued certificates</li>
+          <li>Terraform-first workflows and Make targets for repeatability</li>
+        </ul>
+      </section>
+
+      <section id="workflow" class="panel panel--alt">
+        <h2>Workflow highlights</h2>
+        <ol>
+          <li>Build and tag the container image locally</li>
+          <li>Push to Amazon ECR for immutable promotion</li>
+          <li>Deploy Terraform to roll service updates</li>
+          <li>Verify the ALB endpoint and cache headers</li>
+        </ol>
+      </section>
+
+      <section id="contact" class="panel">
+        <h2>Talk about your launch</h2>
+        <p>
+          Ready to tailor this stack for your brand launch or conference site?
+          Swap the content, re-run the Make targets, and ship on Fargate in
+          minutes.
+        </p>
+        <a class="btn" href="mailto:hello@example.com">Contact</a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Deployed on Amazon ECS Fargate • Cached with Nginx</p>
+    </footer>
+  </body>
+</html>

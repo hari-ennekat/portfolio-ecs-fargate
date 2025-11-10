@@ -1,0 +1,66 @@
+name: build-and-plan
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+env:
+  AWS_REGION: us-east-1
+  ENV: dev
+
+jobs:
+  docker-and-terraform:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build image
+        run: |
+          IMAGE_NAME=portfolio-web-${ENV}
+          ECR_URI=$(aws ecr describe-repositories --repository-names $IMAGE_NAME --query 'repositories[0].repositoryUri' --output text 2>/dev/null || echo "")
+          if [ -z "$ECR_URI" ]; then
+            aws ecr create-repository --repository-name $IMAGE_NAME >/dev/null
+            ECR_URI=$(aws ecr describe-repositories --repository-names $IMAGE_NAME --query 'repositories[0].repositoryUri' --output text)
+          fi
+          IMAGE_TAG=${{ github.sha }}
+          docker build --platform linux/amd64 -t $ECR_URI:$IMAGE_TAG -t $ECR_URI:latest app
+
+      - name: Push image
+        run: |
+          IMAGE_NAME=portfolio-web-${ENV}
+          ECR_URI=$(aws ecr describe-repositories --repository-names $IMAGE_NAME --query 'repositories[0].repositoryUri' --output text)
+          IMAGE_TAG=${{ github.sha }}
+          docker push $ECR_URI:$IMAGE_TAG
+          docker push $ECR_URI:latest
+
+      - name: Terraform init/plan
+        working-directory: terraform
+        env:
+          DOMAIN_NAME: ${{ secrets.DOMAIN_NAME }}
+          HOSTED_ZONE_ID: ${{ secrets.HOSTED_ZONE_ID }}
+        run: |
+          terraform init
+          terraform fmt -recursive
+          terraform validate
+          terraform plan \
+            -var="aws_region=${AWS_REGION}" \
+            -var="environment=${ENV}" \
+            -var="domain_name=${DOMAIN_NAME}" \
+            -var="hosted_zone_id=${HOSTED_ZONE_ID}" \
+            -var="image_tag=${{ github.sha }}"
